@@ -84,11 +84,11 @@ test("百分比、零濃度、上限及粒子限制", () => {
   assert.equal(bounded(-1, 0, 100), 0);
   assert.equal(bounded(200, 0, 100), 100);
 });
-test("三種催化劑依序套用 3、2、1 的模擬強度", () => {
+test("三種催化劑依序套用 1、2、3 的模擬強度", () => {
   assert.deepEqual(catalysts.map(c => [c.formula, c.strength]), [
-    ["KI", 3], ["MnO₂", 2], ["FeCl₃", 1],
+    ["KI", 1], ["MnO₂", 2], ["FeCl₃", 3],
   ]);
-  assert.deepEqual(catalysts.map(c => calculateCatalystEffect({...defaults(), catalystId: c.id})), [1, 2/3, 1/3]);
+  assert.deepEqual(catalysts.map(c => calculateCatalystEffect({...defaults(), catalystId: c.id})), [1, 2, 3]);
   assert.ok(!JSON.stringify(catalysts).includes("KMnO₄"));
   assert.match(
     catalysts.find((c) => c.id === "mno2")!.concentrationBasis,
@@ -100,7 +100,7 @@ test("快照不可變、唯一 ID、自動分組不合併濃度及 CSV 一致", 
   const a = createRecord(sim, 1, 1);
   sim.parameters.rgb[0] = 0;
   assert.equal(a.parameters.rgb[0], 65);
-  const b = createRecord(run(30, "mno2", 20), 2, (2 / 3) * Math.sqrt(2));
+  const b = createRecord(run(30, "mno2", 20), 2, 2 * Math.sqrt(2));
   const c = createRecord(run(20), 3, 2 / 3);
   const records = [c, b, a];
   assert.equal(group(records, 30).length, 2);

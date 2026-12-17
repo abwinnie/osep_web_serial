@@ -17,7 +17,7 @@ export const catalysts: Catalyst[] = [
     formula: "KI",
     type: "碘離子催化代表",
     concentrationBasis: solution,
-    strength: 3,
+    strength: 1,
     evidenceLevel: "已知機制；係數未校準",
     notes: "碘離子參與過氧化氫分解循環；受溫度、酸鹼度及配方影響。",
     source:
@@ -40,7 +40,7 @@ export const catalysts: Catalyst[] = [
     formula: "FeCl₃",
     type: "三價鐵鹽",
     concentrationBasis: solution,
-    strength: 1,
+    strength: 3,
     evidenceLevel: "條件相依；示意係數",
     notes:
       "金屬離子及氧化還原路徑受酸鹼度、配位與物種影響；強度設定僅用於教學情境，不構成排名。",

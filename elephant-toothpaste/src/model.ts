@@ -1,5 +1,5 @@
 import { catalystById } from "./catalysts";
-export const MODEL_VERSION = "illustrative-1.2";
+export const MODEL_VERSION = "illustrative-1.3";
 export const DURATION = 16;
 export interface Parameters {
   h2o2: number;
@@ -29,7 +29,7 @@ export function bounded(
 export function calculateCatalystEffect(p: Parameters) {
   return p.h2o2 === 0
     ? 0
-    : (catalystById(p.catalystId).strength / 3) *
+    : catalystById(p.catalystId).strength *
         Math.sqrt(p.concentration / 10) *
         (p.h2o2 / 30);
 }
