@@ -28,7 +28,7 @@ let browser;
   );
   assert.ok(record.volume > 0 && record.mass > 0);
   assert.equal(record.particles, 3600);
-  assert.equal(record.modelVersion, "illustrative-1.1");
+  assert.equal(record.modelVersion, "illustrative-1.2");
   assert.equal(record.estimateAssumptions.version, "foam-scenario-1.0");
   assert.match(await page.locator("#volume").innerText(), /mL/);
   assert.match(await page.locator("#mass").innerText(), /g/);

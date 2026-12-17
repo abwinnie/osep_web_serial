@@ -1,6 +1,6 @@
 # 大象牙膏實驗噴發效果模擬遊戲
 
-繁體中文、純瀏覽器的 Vite／TypeScript／Three.js 科學視覺化，支援十種催化劑／對照條件、RGB、3D 濃密泡沫、暫停繼續、歷史保存、濃度分組比較與 UTF-8 BOM CSV。無需帳號或後端。
+繁體中文、純瀏覽器的 Vite／TypeScript／Three.js 科學視覺化，支援三種催化劑（碘化鉀、二氧化錳、氯化鐵的模擬強度依序為 3、2、1，速率係數為強度除以 3）、RGB、3D 濃密泡沫、暫停繼續、歷史保存、濃度分組比較與 UTF-8 BOM CSV。無需帳號或後端。
 
 ## 與原儲存庫的關係
 
@@ -19,7 +19,7 @@ npm run build
 npm run preview
 ```
 
-`build` 包含 TypeScript 嚴格型別檢查。`test` 以固定種子、60 Hz 步進驗證 30% H₂O₂＋10% KI 的數量、高柱、擴散與落地、零邊界、10 種物質、濃度分組、快照、去重、CSV 及儲存資料驗證。瀏覽器測試另見 `test/browser.cjs`；需可用的 Playwright 與 Chromium，執行方式如下：
+`build` 包含 TypeScript 嚴格型別檢查。`test` 以固定種子、60 Hz 步進驗證 30% H₂O₂＋10% KI 的數量、高柱、擴散與落地、零邊界、三種催化劑、濃度分組、快照、去重、CSV 及儲存資料驗證。瀏覽器測試另見 `test/browser.cjs`；需可用的 Playwright 與 Chromium，執行方式如下：
 
 ```sh
 PLAYWRIGHT_MODULE=/path/to/playwright CHROMIUM_PATH=/usr/bin/chromium node test/browser.cjs
@@ -30,7 +30,7 @@ PLAYWRIGHT_MODULE=/path/to/playwright CHROMIUM_PATH=/usr/bin/chromium node test/
 
 ## 模組
 
-- `src/catalysts.ts`：十種物質、物態／濃度基準、證據及限制。
+- `src/catalysts.ts`：三種催化劑、物態／濃度基準、證據及限制。
 - `src/model.ts`：示意速率、進度與獨立固定步進粒子模型。
 - `src/foam-surface.ts`：細密泡沫外觀、圓頂與連續粗條；固定拓撲與可重用頂點緩衝，不改變反應統計或紀錄。
 - `src/foam-motion.ts`：依使用者提供影片中的頂端彎折、下垂、接地折疊建立分段材料鏈；120 Hz 固定步長、段長約束、重力、自接觸與量筒／地面碰撞。下段依序失去支撐，瓶口保留連接；24 秒後保留堆積，不依時間縮小。此為示意視覺模型，不能精確重現影片或預測真實泡沫。
@@ -70,7 +70,7 @@ PLAYWRIGHT_MODULE=/path/to/playwright CHROMIUM_PATH=/usr/bin/chromium node test/
 
 本網站為電腦視覺化模擬，所有反應速率、泡沫高度、體積及質量均依模型假設產生，不代表真實實驗的精確預測。不同催化劑的模擬結果不可直接視為經實驗證實的催化能力排名。真實化學實驗須由合格教師或專業人員依適當的實驗室安全規範進行。
 
-本網站不提供真實高濃度過氧化氫的配製、混合或操作步驟。機制參考 RSC Education 的 Elephant’s toothpaste，並未引用其操作量或視為模型校準資料；酵母與異相催化為一般機制說明，模型係數完全屬示意假設。
+本網站不提供真實高濃度過氧化氫的配製、混合或操作步驟。機制參考 RSC Education 的 Elephant’s toothpaste，並未引用其操作量或視為模型校準資料；異相催化為一般機制說明，模型係數完全屬示意假設。
 
 ## 參考圖直立泡沫柱外觀
 
