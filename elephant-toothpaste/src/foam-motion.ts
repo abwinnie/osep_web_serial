@@ -19,9 +19,9 @@ export class FoamMotion {
     const length = height / 64;
     for (let i = 64; i >= 0; i--) {
       const t = (64 - i) / 64;
-      const radius = 4.8 - 3.2 * t;
-      const thickness = 4.5 - 2.2 * t;
-      const pitch = thickness * 1.75;
+      const radius = (4.8 - 3.2 * t) * (1 + 0.12 * Math.sin(2.4 * angle) - 0.06 * Math.sin(5 * angle));
+      const thickness = (4.5 - 2.2 * t) * (1 + 0.045 * Math.sin(1.6 * angle));
+      const pitch = thickness * 1.98;
       if (i < 64) {
         const turn = length / Math.hypot(radius, pitch / (2 * Math.PI));
         angle += turn;
@@ -32,7 +32,7 @@ export class FoamMotion {
       this.depositTargets[i].set(
         Math.min(-(3.65 + thickness + 0.15), centre + radius * Math.cos(angle)),
         elevation,
-        radius * Math.sin(angle),
+        radius * Math.sin(angle) + 0.65 * Math.sin(angle * 0.55),
       );
       this.depositRadii[i] = thickness;
     }
@@ -47,7 +47,7 @@ export class FoamMotion {
     const slender = Math.max(0, Math.min(1, (height - 34) / 34));
     while (this.clock + dt <= target + 1e-8) {
       this.clock += dt;
-      const released = (i: number) => i > 0 && slender > 0 && this.clock > 2 + (1 - i / 64) * 9;
+      const released = (i: number) => i > 0 && slender > 0 && this.clock > (1 - i / 64) * 9;
       for (let i = 1; i < 65; i++) {
         const p = this.points[i], old = this.previous[i];
         if (!released(i)) { p.set(0, 39 + height * i / 64, 0); old.copy(p); continue; }
@@ -65,7 +65,7 @@ export class FoamMotion {
           }
         }
         if (this.landed[i]) this.radii[i] = Math.min(this.depositRadii[i], this.radii[i] + dt * 1.5);
-        const kick = this.clock < 3.5 + (1 - i / 64) * 9 ? 1.1 * slender : 0;
+        const kick = this.clock < 1.5 + (1 - i / 64) * 9 ? 1.1 * slender : 0;
         p.x += (x - old.x) * (contact ? 0.65 : 0.997) - kick * dt * dt;
         p.y += (y - old.y) * 0.997 - 22 * dt * dt;
         p.z += (z - old.z) * (contact ? 0.65 : 0.997) + Math.sin(i * 0.43) * 1.5 * dt * dt;
@@ -102,9 +102,13 @@ export class FoamMotion {
           }
 
           p.y = Math.max(2.4, p.y);
-          const wall = 3.65 + this.radii[i] + 0.15;
-          const clearance = p.y >= 39 ? 0 : p.y > 39 - wall
-            ? Math.sqrt(wall * wall - (p.y - (39 - wall)) ** 2) : wall;
+          const wall = 3.65 + this.radii[i] * 1.08 + 0.06;
+          const clearance = p.y >= 40 + this.radii[i] ? 0 : wall;
+          if (p.y >= 39 && Math.hypot(p.x, p.z) < wall) {
+            const lift = Math.min(i * length, 1 + this.radii[i]);
+            p.y = Math.max(p.y, 39 + lift);
+            continue;
+          }
           if (Math.hypot(p.x, p.z) < clearance) {
             const r = Math.hypot(p.x, p.z);
             if (r < 0.001) p.x = -clearance;

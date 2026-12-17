@@ -157,8 +157,8 @@ export class LabScene {
     this.foamStyle = style;
   }
   focusBottle() {
-    this.controls.target.set(0, 21, 0);
-    this.camera.position.set(36, 34, 54);
+    this.controls.target.set(-3, 23, 0);
+    this.camera.position.set(39, 39, 64);
   }
   private renderFrame = 0;
   private lastLevel = -1;
@@ -168,7 +168,7 @@ export class LabScene {
   get foamStage() {
     if (this.settling >= 24) return "泡沫堆積完成";
     if ((this.lastSimulation?.maxHeight ?? 0) - 39 <= 34) return "泡沫緩慢沉降";
-    if (this.settling < 2) return "泡沫直立觀察";
+    if (this.settling === 0) return "泡沫直立觀察";
     return this.settling < 12 ? "泡沫側傾中" : "泡沫坍塌中";
   }
   update(sim: FoamSimulation | null, p: Parameters, dt = 0) {
@@ -176,6 +176,7 @@ export class LabScene {
       this.lastSimulation = sim;
       this.settling = 0;
       this.foamTiming.reset();
+      this.surface.reset();
       if (sim) {
         const height = Math.max(
           128,
@@ -209,8 +210,8 @@ export class LabScene {
     const particles = sim?.particles ?? [];
     this.foam.count = particles.length;
     this.foam.visible = this.foamStyle === "particles";
-    let currentTop = 0;
-    for (let i = 0; i < particles.length; i++) {
+    const currentTop = sim?.maxHeight ?? 0;
+    for (let i = 0; this.foam.visible && i < particles.length; i++) {
       const p = particles[i];
       const t = Math.min(this.settling, 24);
       let x = p.x,
@@ -231,16 +232,13 @@ export class LabScene {
         x *= spread;
         z *= spread;
       }
-      currentTop = Math.max(currentTop, y + p.radius);
-      const hiddenCore =
-        this.foamStyle === "cream" && !p.landed && Math.hypot(x, z) < 6;
-      const radius = p.radius * (hiddenCore ? 0.48 : 1);
+      const radius = p.radius;
       this.matrix.position.set(x, y, z);
       this.matrix.scale.set(radius, radius * (p.landed ? 0.85 : 1.15), radius);
       this.matrix.updateMatrix();
       this.foam.setMatrixAt(i, this.matrix.matrix);
     }
-    this.foam.instanceMatrix.needsUpdate = true;
+    if (this.foam.visible) this.foam.instanceMatrix.needsUpdate = true;
     this.surface.update(
       particles.length ? sim!.elapsed : 0,
       currentTop,

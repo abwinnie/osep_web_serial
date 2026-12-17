@@ -78,8 +78,10 @@ export class FoamRibbon extends THREE.Mesh<
       this.curve.getTangent(u, this.tangent);
       this.normal.crossVectors(this.tangent, this.reference).normalize();
       this.binormal.crossVectors(this.tangent, this.normal).normalize();
+      const inside = this.points.length === 2;
+      const profile = inside ? Math.max(0, (u - 0.8) * 5) : u;
       const end = upright
-        ? pillarRadius(u)
+        ? pillarRadius(profile)
         : Math.min(1, Math.sqrt(Math.max(0, (1 - u) * 18)));
       const baseCap =
         u < 0.1
@@ -110,7 +112,7 @@ export class FoamRibbon extends THREE.Mesh<
               ),
             )
           : 1;
-      const flatten = sectionRadii ? 1 : 1 - 0.6 * arrival,
+      const flatten = inside || sectionRadii ? 1 : 1 - 0.6 * arrival,
         spread = Math.sqrt((1 + (stretch - 1) * arrival) / flatten);
       const sample = u * ((sectionRadii?.length ?? 1) - 1);
       const lo = Math.floor(sample), blend = sample - lo;
@@ -129,11 +131,11 @@ export class FoamRibbon extends THREE.Mesh<
         positions.setXYZ(
           index,
           this.center.x + nx * localRadius * spread,
-          Math.max(0.08, this.center.y + ny * localRadius * spread * flatten),
+          Math.max(0, this.center.y + ny * localRadius * spread * flatten),
           this.center.z + nz * localRadius * spread,
         );
-        if (upright && u > 0.9) {
-          const capT = (u - 0.9) / 0.1;
+        if (upright && profile > 0.9) {
+          const capT = (profile - 0.9) / 0.1;
           const radial = Math.sqrt(Math.max(0, 1 - capT * capT));
           normals.setXYZ(
             index,
@@ -200,30 +202,35 @@ export class FoamSurface extends THREE.Group {
     this.add(this.column, this.inner);
     this.visible = false;
   }
+  private white = new THREE.Color(0xffffff);
+  private frozen = false;
+  reset() { this.frozen = false; this.motionHeight = this.peak = this.lastElapsed = 0; }
   update(elapsed: number, top: number, settling: number, color: THREE.Color, liquidLevel = 5.3) {
     this.visible = elapsed > 0;
-    this.material.color.copy(color).lerp(new THREE.Color(0xffffff), 0.12);
+    this.material.color.copy(color).lerp(this.white, 0.12);
+    if (!this.visible) return;
+    if (settling >= 24 && this.frozen) return;
+    this.frozen = settling >= 24;
     if (elapsed < this.lastElapsed || elapsed === 0) this.peak = 0;
     this.lastElapsed = elapsed;
     this.peak = Math.max(this.peak, top);
-    const grow = Math.min(1, elapsed / 2),
-      height = Math.max(41, (settling > 0 ? this.peak : top) - 1.5);
+    const height = Math.max(41, (settling > 0 ? this.peak : top) - 1.5);
     const inside = Math.min(1, elapsed / INTERNAL_RISE_SECONDS);
     this.inner.visible = elapsed > 0;
     // Slightly overlap the rendered liquid surface so rounding cannot leave a seam.
     this.inner.points[0].set(0, Math.max(2, liquidLevel - 0.12), 0);
     this.inner.points[1].set(0, internalFoamTop(elapsed, liquidLevel), 0);
-    this.inner.update(2.1, 0, true);
+    this.inner.update(2.04, 0, true);
     this.column.visible = height > 41 && inside >= 1;
     const h = Math.max(0.01, (height - 39) * externalFoamGrowth(elapsed));
     const cp = this.column.points;
-    if (settling === 0) {
+    if (settling <= 0.001 || !this.motionHeight) {
       this.motionHeight = h;
       this.motion.reset(h);
     }
-    const points = this.motion.advance(Math.min(24, settling + (settling > 0 ? 2 : 0)), this.motionHeight || h);
+    const points = this.motion.advance(settling, this.motionHeight || h);
     cp.forEach((p, i) => p.copy(points[i]));
-    this.column.update(2.1 * grow, 0, true, 0, 0, this.motion.radii);
+    this.column.update(2.1, 0, true, 0, 0, this.motion.radii);
   }
 
   dispose() {

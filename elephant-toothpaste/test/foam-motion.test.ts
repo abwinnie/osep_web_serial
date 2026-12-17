@@ -96,3 +96,26 @@ test('堆積靠近量筒且下寬上細，較高噴發也不把落點推遠', ()
     assert.equal(motion.radii[0], 2.1);
   }
 });
+
+test('頂端在判定後立即彎折', () => {
+  const motion = new FoamMotion();
+  motion.advance(0.5, 88);
+  assert.ok(motion.points[64].x < -0.01);
+  assert.equal(motion.points[32].x, 0);
+});
+
+test('筒內泡沫從液面到筒口均不超過玻璃內徑', async () => {
+  const { FoamRibbon } = await import('../src/foam-surface');
+  const { MeshStandardMaterial } = await import('three');
+  const foam = new FoamRibbon(2, new MeshStandardMaterial());
+  for (const top of [5.5, 20, 40]) {
+    foam.points[0].set(0, 5.18, 0);
+    foam.points[1].set(0, top, 0);
+    foam.update(2.04, 0, true);
+    const vertices = foam.geometry.getAttribute('position');
+    for (let i = 0; i < vertices.count; i++)
+      assert.ok(Math.hypot(vertices.getX(i), vertices.getZ(i)) <= 3.05);
+  }
+  foam.geometry.dispose();
+  foam.material.dispose();
+});

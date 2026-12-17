@@ -38,7 +38,14 @@ let browser;
   const before = await p.evaluate(() =>
     localStorage.getItem("elephant-toothpaste.history.v1"),
   );
+  assert.equal(JSON.parse(before).length, 1);
   const record = JSON.parse(before)[0];
+  await p.locator("#pause").click();
+  await p.waitForTimeout(500);
+  const paused = await p.locator("#scene canvas").screenshot();
+  await p.waitForTimeout(800);
+  assert.deepEqual(await p.locator("#scene canvas").screenshot(), paused, "存檔後仍可暫停倒塌");
+  await p.locator("#pause").click();
   assert.equal(record.parameters.liquidVolume, 10);
   assert.equal(record.particles, 3600);
   assert.equal(record.height, 127.2724682122177);

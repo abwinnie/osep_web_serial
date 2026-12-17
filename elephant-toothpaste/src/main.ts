@@ -154,6 +154,7 @@ function begin() {
 }
 $("#stop").addEventListener("click", () => {
   running = false;
+  recorded = false;
   simulation = null;
   $("#status").textContent = "已停止 · 未完成紀錄不保存";
   $("#start").removeAttribute("disabled");
@@ -299,7 +300,7 @@ let previous = performance.now(),
 function animate(now: number) {
   const dt = Math.min(0.5, (now - previous) / 1000) * PLAYBACK_SPEED;
   previous = now;
-  if (running && simulation) {
+  if (running && simulation && !recorded) {
     simulation.advance(dt);
     $("#progress").textContent = fmt(simulation.progress * 100) + "%";
     $("#height").textContent = fmt(simulation.maxHeight);
@@ -310,7 +311,7 @@ function animate(now: number) {
     $<HTMLProgressElement>("#timeline").value = simulation.elapsed;
     if (simulation.elapsed >= DURATION && !recorded) {
       recorded = true;
-      running = false;
+      running = simulation.maxHeight > 73;
       const record = createRecord(
         simulation,
         Math.max(0, ...records.map((r) => r.number)) + 1,
@@ -320,14 +321,17 @@ function animate(now: number) {
       selectedConcentration = record.parameters.h2o2;
       persist();
       $("#status").textContent = "模擬完成 · 已新增紀錄";
-      $("#stop").setAttribute("disabled", "");
-      $("#pause").setAttribute("disabled", "");
+      if (!running) $("#pause").setAttribute("disabled", "");
       $("#start").removeAttribute("disabled");
       $("#summary").textContent =
         `#${record.number} · ${record.parameters.h2o2}% H₂O₂ ＋ ${record.catalystName} ${record.parameters.concentration}% · 相對速率 ${fmt(record.rate)} · 液面下降 ${fmt(record.liquidDrop)} 場景單位（視覺估算）`;
     }
   }
-  if (recorded && simulation && simulation.emitted > 0 && scene) {
+  if (running && recorded && scene) {
+    if (scene.foamStage === "泡沫堆積完成") {
+      running = false;
+      $("#pause").setAttribute("disabled", "");
+    }
     const status = "已新增紀錄 · " + scene.foamStage;
     if ($("#status").textContent !== status) $("#status").textContent = status;
   }
@@ -339,7 +343,7 @@ function animate(now: number) {
       rgb: parameters.rgb,
       syncLiquid: parameters.syncLiquid,
     },
-    running || recorded ? dt : 0,
+    running ? dt : 0,
   );
   frame = requestAnimationFrame(animate);
 }
