@@ -16,6 +16,7 @@ let browser;
   await page.goto(process.env.TEST_URL || "http://127.0.0.1:5173");
   await page.locator("#scene canvas").waitFor();
   await page.screenshot({ path: "/tmp/elephant-initial.png", fullPage: true });
+  assert.equal(await page.locator("#catalyst option").count(), 10);
   await page.locator("#h2o2").fill("20");
   assert.equal(await page.locator("#h2o2Range").inputValue(), "20");
   await page.locator("#h2o2Range").fill("30");
@@ -25,12 +26,27 @@ let browser;
   await page.locator("#concentration").fill("25");
   await page.locator("#catalyst").selectOption("ki");
   assert.equal(await page.locator("#concentration").inputValue(), "17");
+  await page.locator("#catalyst").selectOption("yeast");
+  assert.equal(
+    await page.locator("#concentrationLabel").innerText(),
+    "酵母懸浮液 名目濃度（w/w%）",
+  );
+  await page.locator("#concentration").fill("12.3");
+  await page.locator("#catalyst").selectOption("nacl");
+  await page.locator("#concentration").fill("8.7");
+  await page.locator("#catalyst").selectOption("yeast");
+  assert.equal(await page.locator("#concentration").inputValue(), "12.3");
   await page.locator("#concentration").fill("10");
   await page.locator("#rgb0").fill("255");
   assert.equal(await page.locator("#color").inputValue(), "#ffcca9");
   await page.locator("#reset").click();
   await page.locator("#start").click();
   console.log("已開始一次真實模擬");
+  assert.equal(await page.locator("#restart").isEnabled(), true);
+  await page.locator("#restart").click();
+  await page.waitForTimeout(200);
+  assert.ok(Number(await page.locator("#timeline").evaluate((e) => e.value)) < 0.5);
+  assert.equal(await page.locator("#history tbody tr").count(), 0);
   await page.waitForTimeout(2000);
   await page.locator("#pause").click();
   const t = await page.locator("#timeline").evaluate((e) => e.value);
@@ -46,10 +62,12 @@ let browser;
     .filter({ hasText: "已新增紀錄" })
     .waitFor({ timeout: 180000 });
   console.log("第一次模擬已完成");
+  assert.equal(await page.locator("#restart").isEnabled(), true);
   assert.equal(await page.locator("#history tbody tr").count(), 1);
   assert.equal(await page.locator("#comparison tbody tr").count(), 1);
   await page.locator("#h2o2").fill("20");
-  await page.locator("#start").click();
+  await page.locator("#restart").click();
+  assert.equal(await page.locator("#history tbody tr").count(), 1);
   console.log("已開始一次真實模擬");
   await page
     .locator("#status")
@@ -98,3 +116,4 @@ let browser;
   if (browser) await browser.close();
   process.exitCode = 1;
 });
+

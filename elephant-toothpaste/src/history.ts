@@ -53,7 +53,15 @@ export function createRecord(
     duration: sim.elapsed,
     modelVersion: MODEL_VERSION,
     evidence: c.evidenceLevel,
-    notes: c.notes + " 資料依據：" + c.source + " " + ESTIMATE_NOTE,
+    notes:
+      "原理：" +
+      c.principle +
+      " 假設與限制：" +
+      c.assumptions +
+      " 資料依據：" +
+      c.source +
+      " " +
+      ESTIMATE_NOTE,
   };
 }
 export function validRecord(r: unknown): r is RecordEntry {
@@ -120,3 +128,4 @@ export function unfair(records: RecordEntry[]) {
     ).size > 1
   );
 }
+

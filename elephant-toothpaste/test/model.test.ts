@@ -84,14 +84,37 @@ test("百分比、零濃度、上限及粒子限制", () => {
   assert.equal(bounded(-1, 0, 100), 0);
   assert.equal(bounded(200, 0, 100), 100);
 });
-test("三種催化劑依序套用 1、2、3 的模擬強度", () => {
-  assert.deepEqual(catalysts.map(c => [c.formula, c.strength]), [
-    ["KI", 1], ["MnO₂", 2], ["FeCl₃", 3],
+test("十種催化劑與比較物質保留各自資料及未校準模型係數", () => {
+  assert.deepEqual(catalysts.map((c) => c.id), [
+    "ki",
+    "mno2",
+    "yeast",
+    "fecl2",
+    "fecl3",
+    "feso4",
+    "fe2so43",
+    "cuso4",
+    "mgso4",
+    "nacl",
   ]);
-  assert.deepEqual(catalysts.map(c => calculateCatalystEffect({...defaults(), catalystId: c.id})), [1, 2, 3]);
+  assert.equal(calculateCatalystEffect(defaults()), 1);
+  assert.equal(catalysts.find((c) => c.id === "mno2")!.modelCoefficient, 2);
+  assert.equal(catalysts.find((c) => c.id === "fecl3")!.modelCoefficient, 3);
+  assert.ok(
+    catalysts.every(
+      (c) =>
+        Number.isFinite(c.modelCoefficient) &&
+        typeof c.principle === "string" &&
+        typeof c.assumptions === "string",
+    ),
+  );
   assert.ok(!JSON.stringify(catalysts).includes("KMnO₄"));
   assert.match(
     catalysts.find((c) => c.id === "mno2")!.concentrationBasis,
+    /懸浮液/,
+  );
+  assert.match(
+    catalysts.find((c) => c.id === "yeast")!.concentrationBasis,
     /懸浮液/,
   );
 });
@@ -224,3 +247,4 @@ test("初始 10 mL，液面下降不穿過量筒底部", () => {
   const sim = run(30, "ki", 10);
   assert.ok(liquidLevelForVolume(sim.parameters.liquidVolume) - sim.liquidDrop > 2);
 });
+

@@ -1,5 +1,5 @@
 import { catalystById } from "./catalysts";
-export const MODEL_VERSION = "illustrative-1.3";
+export const MODEL_VERSION = "illustrative-1.4";
 export const DURATION = 16;
 export interface Parameters {
   h2o2: number;
@@ -29,7 +29,7 @@ export function bounded(
 export function calculateCatalystEffect(p: Parameters) {
   return p.h2o2 === 0
     ? 0
-    : catalystById(p.catalystId).strength *
+    : catalystById(p.catalystId).modelCoefficient *
         Math.sqrt(p.concentration / 10) *
         (p.h2o2 / 30);
 }
@@ -166,3 +166,4 @@ export class FoamSimulation {
     return this.progress * Math.min(7.5, this.parameters.liquidVolume * 0.33 * 0.8);
   }
 }
+
