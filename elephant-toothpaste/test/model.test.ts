@@ -247,4 +247,3 @@ test("初始 10 mL，液面下降不穿過量筒底部", () => {
   const sim = run(30, "ki", 10);
   assert.ok(liquidLevelForVolume(sim.parameters.liquidVolume) - sim.liquidDrop > 2);
 });
-

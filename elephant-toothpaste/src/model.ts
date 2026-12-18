@@ -166,4 +166,3 @@ export class FoamSimulation {
     return this.progress * Math.min(7.5, this.parameters.liquidVolume * 0.33 * 0.8);
   }
 }
-

@@ -128,4 +128,3 @@ export function unfair(records: RecordEntry[]) {
     ).size > 1
   );
 }
-

@@ -358,4 +358,3 @@ window.addEventListener(
   },
   { once: true },
 );
-

@@ -116,4 +116,3 @@ let browser;
   if (browser) await browser.close();
   process.exitCode = 1;
 });
-

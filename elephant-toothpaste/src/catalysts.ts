@@ -99,4 +99,3 @@ export const catalysts: Catalyst[] = [
 
 export const catalystById = (id: string) =>
   catalysts.find((c) => c.id === id) ?? catalysts[0];
-
